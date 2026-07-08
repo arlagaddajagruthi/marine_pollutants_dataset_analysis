@@ -1,14 +1,3 @@
-"""
-Compute class-wise tabulation stats from MARIDA's labels_mapping.txt
-
-Usage:
-    python marida_class_stats.py path/to/labels_mapping.txt
-
-Produces:
-    - Patch-level class distribution (how many patches contain each class)
-    - Class co-occurrence context (patches often contain multiple classes)
-    - Per-scene (per S2 tile+date) patch counts
-"""
 
 import json
 import sys
