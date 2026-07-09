@@ -1,0 +1,19 @@
+unified_class,status,marida_source,mados_source,marida_patches,mados_patches,combined_patches,marida_pixels,mados_pixels,combined_pixels
+Marine Debris,SHARED,Marine Debris,Marine Debris,373,472,845,3399,55423,58822
+Dense Sargassum,SHARED,Dense Sargassum,Dense Sargassum,49,77,126,2797,6500,9297
+Sparse Sargassum / Algae,SHARED,Sparse Sargassum,Sparse Floating Algae,106,157,263,2357,16049,18406
+Natural Organic Material,SHARED,Natural Organic Material,Natural Organic Material,71,92,163,864,7213,8077
+Ship,SHARED,Ship,Ship,182,298,480,5803,13222,19025
+Marine Water,SHARED,Marine Water,Marine Water,870,1360,2230,129159,496702,625861
+Sediment-Laden Water,SHARED,Sediment-Laden Water,Sediment-Laden Water,51,57,108,372937,376061,748998
+Foam,SHARED,Foam,Foam,59,58,117,1225,1225,2450
+Turbid Water,SHARED,Turbid Water,Turbid Water,220,232,452,157612,170306,327918
+Shallow Water,SHARED,Shallow Water,Shallow Water,64,140,204,17369,122753,140122
+Waves & Wakes,SHARED,"Waves, Wakes",Waves and Wakes,160,224,384,14317,20374,34691
+Clouds,MARIDA-ONLY,Clouds,-,181,0,181,117400,0,117400
+Cloud Shadows,MARIDA-ONLY,Cloud Shadows,-,71,0,71,11728,0,11728
+Mixed Water,MARIDA-ONLY,Mixed Water,-,140,0,140,410,0,410
+Oil Spill,MADOS-ONLY,-,Oil Spill,0,361,361,0,234568,234568
+Oil Platform,MADOS-ONLY,-,Oil Platform,0,348,348,0,15701,15701
+Jellyfish,MADOS-ONLY,-,Jellyfish,0,12,12,0,2541,2541
+Sea Snot,MADOS-ONLY,-,Sea Snot,0,63,63,0,12272,12272
