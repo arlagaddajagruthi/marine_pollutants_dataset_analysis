@@ -1,0 +1,359 @@
+<title>MARIDA vs MADOS Comparison</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one narrow-ish column of numbered sections; wide tables scroll inside their own box.
+   Hue is reserved for the five final classes; datasets are told apart by column group, not colour. */
+:root {
+  --bg: #f4f6f7; --surface: #ffffff; --ink: #13202b; --ink-2: #44535f; --ink-3: #66757f;
+  --line: #d6dee3; --line-soft: #e8edf0; --head: #e8eef2;
+  --nav-bg: #0f2b3d; --nav-ink: #eef5f9;
+  --diff: #fdeede; --tint-a: #eaf0f5; --tint-b: #f4eee4; --mod: #fff3cf; --ok: #1d6b45; --warn-bg: #fdf3dc; --warn-ink: #5c4300;
+  --bar-track: #e6ecef;
+  --c-water: #2a78d6; --c-debris: #eb6834; --c-algae: #1baf7a; --c-oil: #6250d6; --c-non: #8c9196;
+  --f-text: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1a22; --surface: #15242f; --ink: #e9f0f4; --ink-2: #b8c5ce; --ink-3: #8fa0ab;
+    --line: #2a3b47; --line-soft: #213240; --head: #1c2e3b;
+    --nav-bg: #0a1319; --nav-ink: #e9f0f4;
+    --diff: #33291d; --tint-a: #1a2c3a; --tint-b: #2b2a22; --mod: #4a3d12; --ok: #5fcf9a; --warn-bg: #3a3014; --warn-ink: #f0d98f;
+    --bar-track: #24363f;
+    --c-water: #3987e5; --c-debris: #d95926; --c-algae: #199e70; --c-oil: #9085e9; --c-non: #8d9298;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1a22; --surface: #15242f; --ink: #e9f0f4; --ink-2: #b8c5ce; --ink-3: #8fa0ab;
+  --line: #2a3b47; --line-soft: #213240; --head: #1c2e3b;
+  --nav-bg: #0a1319; --nav-ink: #e9f0f4;
+  --diff: #33291d; --tint-a: #1a2c3a; --tint-b: #2b2a22; --mod: #4a3d12; --ok: #5fcf9a; --warn-bg: #3a3014; --warn-ink: #f0d98f;
+  --bar-track: #24363f;
+  --c-water: #3987e5; --c-debris: #d95926; --c-algae: #199e70; --c-oil: #9085e9; --c-non: #8d9298;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font: 400 15px/1.5 var(--f-text);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 48px; margin: 0;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--nav-bg); }
+.wrap { max-width: 1120px; margin: 0 auto; }
+header { padding-block: 28px 18px; }
+h1 { font: 600 clamp(1.6rem, 4vw, 2.2rem)/1.15 var(--f-text); margin: 0 0 6px; letter-spacing: -0.01em; text-wrap: balance; }
+.sub { color: var(--ink-2); margin: 0; max-width: 70ch; }
+nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9; background: var(--nav-bg); margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding-inline: max(16px, env(safe-area-inset-left, 0px)); }
+nav .wrap { display: flex; gap: 4px; overflow-x: auto; }
+nav a { color: var(--nav-ink); text-decoration: none; font-size: 13px; padding: 11px 12px; white-space: nowrap; opacity: .85; border-bottom: 2px solid transparent; }
+nav a:hover, nav a:focus-visible { opacity: 1; border-bottom-color: var(--nav-ink); outline: none; }
+section { padding-top: 36px; }
+h2 { font: 600 1.35rem/1.25 var(--f-text); margin: 0 0 4px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+h2 .n { font: 500 0.95rem var(--f-mono); color: var(--ink-3); }
+h3 { font: 600 1rem/1.3 var(--f-text); margin: 22px 0 6px; }
+.lede { color: var(--ink-2); margin: 0 0 14px; max-width: 78ch; }
+.scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { padding: 9px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line-soft); }
+tbody tr:last-child td { border-bottom: 0; }
+thead th { background: var(--head); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); border-bottom: 1px solid var(--line); white-space: nowrap; }
+thead tr.grp th { text-align: center; border-bottom: 1px solid var(--line); }
+td.num, th.num { text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.id { font-family: var(--f-mono); color: var(--ink-3); text-align: center; white-space: nowrap; }
+td.sep, th.sep { border-left: 1px solid var(--line); }
+tr.tot td { font-weight: 600; background: var(--head); border-top: 1px solid var(--line); }
+tr.s-marida td { background: var(--tint-a); }
+tr.s-mados td { background: var(--tint-b); }
+tr.s-marida td.sep, tr.s-mados td.sep { background: inherit; }
+.chip { display: inline-block; font-size: 12px; font-weight: 500; padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-2); background: var(--surface); white-space: nowrap; }
+.chip b { font: 500 12px var(--f-mono); color: var(--ink-3); margin-right: 4px; }
+.members { display: flex; flex-wrap: wrap; gap: 6px; }
+.none { color: var(--ink-3); font-style: italic; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; flex: none; }
+.tag { font-size: 11px; font-weight: 500; color: var(--ink-3); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; margin-left: 2px; white-space: nowrap; }
+.callout { background: var(--warn-bg); color: var(--warn-ink); border: 1px solid var(--line); border-radius: 6px; padding: 10px 14px; margin: 0 0 14px; font-size: 14px; max-width: 90ch; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 10px; font-size: 13px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 860px) { .pair { grid-template-columns: minmax(0, 1fr); } }
+.pair h3 { margin-top: 0; }
+.sel { display: flex; align-items: center; }
+select { font: 400 14px var(--f-text); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 5px 6px; min-width: 9.5em; }
+select:focus-visible, button:focus-visible, summary:focus-visible, textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+tr.changed td { background: var(--mod); }
+tr.v-different td { background: var(--diff); }
+.verdict { font-weight: 600; }
+.verdict.v-same { color: var(--ok); }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin: 0 0 12px; font-size: 14px; }
+button { font: 500 14px var(--f-text); color: var(--ink); background: var(--surface); border: 1px solid var(--ink-3); border-radius: 4px; padding: 6px 12px; cursor: pointer; }
+button:hover { background: var(--head); }
+.status { color: var(--ink-2); }
+.bar { display: inline-block; vertical-align: middle; width: 90px; height: 8px; background: var(--bar-track); border-radius: 2px; margin-left: 10px; overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 0 3px 3px 0; }
+.check { color: var(--ok); font-size: 13px; margin: 8px 0 0; }
+ul.compo { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 13px; }
+ul.compo li { display: flex; justify-content: space-between; gap: 12px; }
+ul.compo li span:last-child { font-family: var(--f-mono); font-variant-numeric: tabular-nums; color: var(--ink-2); white-space: nowrap; }
+.why { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
+@media (max-width: 860px) { .why { grid-template-columns: minmax(0, 1fr); } }
+.why p { margin: 0 0 8px; color: var(--ink-2); }
+.why div { min-width: 0; }
+details { margin-top: 12px; }
+summary { cursor: pointer; font-weight: 500; }
+textarea { width: 100%; min-height: 9em; font: 12px/1.4 var(--f-mono); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 8px; margin-top: 8px; }
+ul.notes { margin: 6px 0 0; padding-left: 20px; color: var(--ink-2); }
+ul.notes li { margin-bottom: 6px; max-width: 95ch; }
+footer { margin-top: 36px; color: var(--ink-3); font-size: 13px; }
+</style>
+
+<header class="wrap">
+  <h1>MARIDA vs MADOS</h1>
+  <p class="sub">Side-by-side comparison of the two Sentinel-2 marine pollutant datasets: original classes, proposed grouping and consolidated pixel distribution. Every figure comes from the project repository; each dataset is analysed on its own and totals are never pooled.</p>
+</header>
+<nav aria-label="Sections"><div class="wrap">
+  <a href="#overview">1 Overview</a><a href="#classes">2 Original classes</a><a href="#grouping">3 Grouping</a><a href="#distribution">4 Distribution</a><a href="#why">5 Justification</a><a href="#notes">Data notes</a>
+</div></nav>
+
+<main class="wrap">
+
+<section id="overview">
+  <h2><span class="n">1</span>Dataset overview</h2>
+  <p class="lede">Both datasets have 15 original classes and the same 11 Sentinel-2 bands. They differ in size, scene coverage, band resolution and auxiliary layers. Shaded rows are the differences.</p>
+  <div class="scroll"><table id="t-overview"><thead><tr><th>Attribute</th><th>MARIDA</th><th>MADOS</th><th>Same or different</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="classes">
+  <h2><span class="n">2</span>Original class comparison</h2>
+  <p class="lede">All 15 original classes of each dataset, aligned by meaning. Percentages are shares of that dataset's own labelled pixels (class ≠ 0).</p>
+  <div class="callout"><strong>Class IDs are dataset-specific.</strong> IDs 1–5 and 7–11 refer to the same classes in both datasets. ID 6 is Clouds in MARIDA but Oil Spill in MADOS, and IDs 12–15 differ too, so any mapping has to be keyed per dataset.</div>
+  <div class="legend" aria-label="Row key">
+    <span><span class="chip">Common</span>&nbsp;in both</span>
+    <span><span class="chip">Partial</span>&nbsp;one MADOS class covers two MARIDA classes</span>
+    <span><span class="chip" style="background:var(--tint-a)">MARIDA only</span></span>
+    <span><span class="chip" style="background:var(--tint-b)">MADOS only</span></span>
+  </div>
+  <div class="scroll"><table id="t-classes">
+    <thead>
+      <tr class="grp"><th rowspan="2">Status</th><th rowspan="2">Class</th><th colspan="3" class="sep">MARIDA</th><th colspan="3" class="sep">MADOS</th></tr>
+      <tr><th class="sep">ID</th><th class="num">Pixels</th><th class="num">% labelled</th><th class="sep">ID</th><th class="num">Pixels</th><th class="num">% labelled</th></tr>
+    </thead><tbody></tbody></table></div>
+</section>
+
+<section id="grouping">
+  <h2><span class="n">3</span>Proposed class grouping</h2>
+  <p class="lede">MADOS 15 → 5 classes, MARIDA 15 → 4 classes. Original labels stay untouched; this is a lookup from original ID to final class. Change any dropdown below and sections 3 and 4 recalculate.</p>
+  <div class="toolbar">
+    <span class="status" id="mod-status" aria-live="polite"></span>
+    <button type="button" id="btn-reset">Reset to proposed</button>
+  </div>
+  <div class="scroll"><table id="t-members">
+    <thead><tr><th>Final class</th><th class="sep">MARIDA original classes (ID · name)</th><th class="sep">MADOS original classes (ID · name)</th></tr></thead><tbody></tbody></table></div>
+
+  <h3>Edit assignments</h3>
+  <p class="lede">Highlighted rows differ from the proposal. The Type column is a fixed note on what each class physically is.</p>
+  <div class="pair">
+    <div><h3>MARIDA (4 final classes)</h3><div class="scroll"><table id="t-edit-MARIDA"><thead><tr><th>ID</th><th>Original class</th><th>Type</th><th>Final class</th></tr></thead><tbody></tbody></table></div></div>
+    <div><h3>MADOS (5 final classes)</h3><div class="scroll"><table id="t-edit-MADOS"><thead><tr><th>ID</th><th>Original class</th><th>Type</th><th>Final class</th></tr></thead><tbody></tbody></table></div></div>
+  </div>
+  <details>
+    <summary>Mapping as JSON (original ID → final class)</summary>
+    <div class="toolbar" style="margin-top:8px"><button type="button" id="btn-copy">Copy JSON</button><span class="status" id="copy-status" aria-live="polite"></span></div>
+    <textarea id="json-out" readonly aria-label="Current mapping JSON"></textarea>
+  </details>
+</section>
+
+<section id="distribution">
+  <h2><span class="n">4</span>Consolidated distribution</h2>
+  <p class="lede">Pixels per final class, as a share of each dataset's labelled pixels. The two datasets are computed separately and are never added together.</p>
+  <div class="legend" id="legend"></div>
+  <div class="scroll"><table id="t-dist">
+    <thead>
+      <tr class="grp"><th rowspan="2">Final class</th><th colspan="2" class="sep">MARIDA</th><th colspan="2" class="sep">MADOS</th></tr>
+      <tr><th class="num sep">Pixels</th><th class="num">% labelled</th><th class="num sep">Pixels</th><th class="num">% labelled</th></tr>
+    </thead><tbody></tbody></table></div>
+  <p class="check" id="check-line"></p>
+  <p class="lede" id="unlab-line" style="margin-top:8px"></p>
+
+  <h3>What each final class is made of</h3>
+  <p class="lede">Share of the final class contributed by each original class. Use this to see how mixed a class really is.</p>
+  <div class="scroll"><table id="t-compo"><thead><tr><th>Final class</th><th class="sep">MARIDA composition</th><th class="sep">MADOS composition</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="why">
+  <h2><span class="n">5</span>Justification</h2>
+  <p class="lede">The spectral statements below are domain reasoning. The repository compares whole-dataset band histograms only (<code>spectral_distribution_comparison.py</code>) and does not compute per-class spectra.</p>
+  <div class="why">
+    <div>
+      <h3>Marine Debris, Algae and Oil Spill stay separate</h3>
+      <p>These are the detection targets and each needs its own decision. Floating debris and floating algae are the classic look-alike pair, and the EDA co-occurrence analysis already lists Marine Debris and Sparse Floating Algae as frequent neighbours. Merging them would hide the confusion the model has to resolve.</p>
+      <p>Oil Spill is a different target and exists only in MADOS. MARIDA therefore ends with 4 classes and no MARIDA class is relabelled to fill the gap.</p>
+      <h3>Four water types become one Water class</h3>
+      <p>Marine, Sediment-Laden, Turbid and Shallow Water (plus MARIDA's Mixed Water) are all water bodies. Separating pollutants from water matters here more than separating water types from each other.</p>
+      <p>They are not interchangeable, though. Sediment-Laden Water is about 45% of MARIDA's labelled pixels and about 24% of MADOS's, so Water is mostly turbid-type pixels rather than open sea. Report errors per original class.</p>
+    </div>
+    <div>
+      <h3>Non-Pollutants is a rejection bucket, not one physical class</h3>
+      <p>It holds what the model must learn not to flag: sea-surface features (Foam, Waves, Wakes), natural floating matter, man-made objects (Ship, Oil Platform), organisms (Jellyfish), an organic aggregate (Sea snot) and, in MARIDA only, atmospheric artefacts (Clouds, Cloud Shadows). These are physically different, so section 4 shows what each is made of.</p>
+      <p>Clouds alone are about 14% of MARIDA's labelled pixels and MADOS has no cloud class, so the two Non-Pollutants shares are not like for like.</p>
+      <h3>Dataset characteristics</h3>
+      <p>MADOS labels well under 1% of its pixels. Unlabelled pixels (class 0) are no-data and are never counted as Water or background; Marine Water is its own labelled class (ID 7). Because IDs differ between datasets, the mapping is stored per dataset.</p>
+      <p><strong>Judgement calls to review:</strong> Sea snot (kept in Non-Pollutants, arguably algae-related), Mixed Water (Water), Natural Organic Material (Non-Pollutants). Reassign any of them with the dropdowns above.</p>
+    </div>
+  </div>
+</section>
+
+<section id="notes">
+  <h2>Data notes</h2>
+  <ul class="notes" id="notes-list"></ul>
+</section>
+
+<footer>Source: project repository EDA scripts, walkthroughs, label-mapping files and unified_taxonomy.csv. Pixel counts cross-checked against unified_taxonomy.csv; patch counts recomputed from the label-mapping files.</footer>
+</main>
+
+<script>
+const DATA = {"finals": {"MARIDA": ["Water", "Marine Debris", "Algae", "Non-Pollutants"], "MADOS": ["Water", "Marine Debris", "Algae", "Oil Spill", "Non-Pollutants"]}, "finalKeys": {"Water": "water", "Marine Debris": "debris", "Algae": "algae", "Oil Spill": "oil", "Non-Pollutants": "non"}, "datasets": {"MARIDA": {"classes": [{"id": 1, "name": "Marine Debris", "pixels": 3399, "patches": 373, "type": "Pollutant target", "proposed": "Marine Debris"}, {"id": 2, "name": "Dense Sargassum", "pixels": 2797, "patches": 49, "type": "Floating vegetation", "proposed": "Algae"}, {"id": 3, "name": "Sparse Sargassum", "pixels": 2357, "patches": 106, "type": "Floating vegetation", "proposed": "Algae"}, {"id": 4, "name": "Natural Organic Material", "pixels": 864, "patches": 71, "type": "Natural floating matter", "proposed": "Non-Pollutants"}, {"id": 5, "name": "Ship", "pixels": 5803, "patches": 182, "type": "Man-made object", "proposed": "Non-Pollutants"}, {"id": 6, "name": "Clouds", "pixels": 117400, "patches": 181, "type": "Atmospheric", "proposed": "Non-Pollutants"}, {"id": 7, "name": "Marine Water", "pixels": 129159, "patches": 870, "type": "Water body", "proposed": "Water"}, {"id": 8, "name": "Sediment-Laden Water", "pixels": 372937, "patches": 51, "type": "Water body", "proposed": "Water"}, {"id": 9, "name": "Foam", "pixels": 1225, "patches": 59, "type": "Sea-surface feature", "proposed": "Non-Pollutants"}, {"id": 10, "name": "Turbid Water", "pixels": 157612, "patches": 220, "type": "Water body", "proposed": "Water"}, {"id": 11, "name": "Shallow Water", "pixels": 17369, "patches": 64, "type": "Water body", "proposed": "Water"}, {"id": 12, "name": "Waves", "pixels": 5827, "patches": 54, "type": "Sea-surface feature", "proposed": "Non-Pollutants"}, {"id": 13, "name": "Cloud Shadows", "pixels": 11728, "patches": 71, "type": "Atmospheric", "proposed": "Non-Pollutants"}, {"id": 14, "name": "Wakes", "pixels": 8490, "patches": 106, "type": "Sea-surface feature", "proposed": "Non-Pollutants"}, {"id": 15, "name": "Mixed Water", "pixels": 410, "patches": 140, "type": "Water body", "proposed": "Water"}], "labelled": 837377}, "MADOS": {"classes": [{"id": 1, "name": "Marine Debris", "pixels": 55423, "patches": 472, "type": "Pollutant target", "proposed": "Marine Debris"}, {"id": 2, "name": "Dense Sargassum", "pixels": 6500, "patches": 77, "type": "Floating vegetation", "proposed": "Algae"}, {"id": 3, "name": "Sparse Floating Algae", "pixels": 16049, "patches": 157, "type": "Floating vegetation", "proposed": "Algae"}, {"id": 4, "name": "Natural Organic Material", "pixels": 7213, "patches": 92, "type": "Natural floating matter", "proposed": "Non-Pollutants"}, {"id": 5, "name": "Ship", "pixels": 13222, "patches": 298, "type": "Man-made object", "proposed": "Non-Pollutants"}, {"id": 6, "name": "Oil Spill", "pixels": 234568, "patches": 361, "type": "Pollutant target", "proposed": "Oil Spill"}, {"id": 7, "name": "Marine Water", "pixels": 496702, "patches": 1360, "type": "Water body", "proposed": "Water"}, {"id": 8, "name": "Sediment-Laden Water", "pixels": 376061, "patches": 57, "type": "Water body", "proposed": "Water"}, {"id": 9, "name": "Foam", "pixels": 1225, "patches": 58, "type": "Sea-surface feature", "proposed": "Non-Pollutants"}, {"id": 10, "name": "Turbid Water", "pixels": 170306, "patches": 232, "type": "Water body", "proposed": "Water"}, {"id": 11, "name": "Shallow Water", "pixels": 122753, "patches": 140, "type": "Water body", "proposed": "Water"}, {"id": 12, "name": "Waves & Wakes", "pixels": 20374, "patches": 224, "type": "Sea-surface feature", "proposed": "Non-Pollutants"}, {"id": 13, "name": "Oil Platform", "pixels": 15701, "patches": 348, "type": "Man-made object", "proposed": "Non-Pollutants"}, {"id": 14, "name": "Jellyfish", "pixels": 2541, "patches": 12, "type": "Organism", "proposed": "Non-Pollutants"}, {"id": 15, "name": "Sea snot", "pixels": 12272, "patches": 63, "type": "Organic aggregate", "proposed": "Non-Pollutants"}], "labelled": 1550910, "totalPixels": 161452800, "unlabelled": 159901890}}, "alignment": [{"status": "common", "label": "Marine Debris", "marida": 1, "mados": 1}, {"status": "common", "label": "Dense Sargassum", "marida": 2, "mados": 2}, {"status": "common", "label": "Sparse Sargassum / Floating Algae", "marida": 3, "mados": 3}, {"status": "common", "label": "Natural Organic Material", "marida": 4, "mados": 4}, {"status": "common", "label": "Ship", "marida": 5, "mados": 5}, {"status": "common", "label": "Marine Water", "marida": 7, "mados": 7}, {"status": "common", "label": "Sediment-Laden Water", "marida": 8, "mados": 8}, {"status": "common", "label": "Foam", "marida": 9, "mados": 9}, {"status": "common", "label": "Turbid Water", "marida": 10, "mados": 10}, {"status": "common", "label": "Shallow Water", "marida": 11, "mados": 11}, {"status": "partial", "label": "Waves  (MARIDA) ↔ Waves &amp; Wakes (MADOS)", "marida": 12, "mados": 12, "madosSpan": 2}, {"status": "partial", "label": "Wakes  (MARIDA) ↔ Waves &amp; Wakes (MADOS)", "marida": 14, "mados": 12, "madosSkip": true}, {"status": "marida", "label": "Clouds", "marida": 6, "mados": null}, {"status": "marida", "label": "Cloud Shadows", "marida": 13, "mados": null}, {"status": "marida", "label": "Mixed Water", "marida": 15, "mados": null}, {"status": "mados", "label": "Oil Spill", "marida": null, "mados": 6}, {"status": "mados", "label": "Oil Platform", "marida": null, "mados": 13}, {"status": "mados", "label": "Jellyfish", "marida": null, "mados": 14}, {"status": "mados", "label": "Sea snot", "marida": null, "mados": 15}], "overview": [["Sensor", "Sentinel-2 multispectral", "Sentinel-2 multispectral", "Same"], ["Original classes", "15 (IDs 1–15; 0 = unlabelled)", "15 (IDs 1–15; 0 = unlabelled)", "Same"], ["Class overlap", "10 shared by name · 1 partial (Waves + Wakes) · 3 MARIDA-only", "10 shared by name · 1 partial (Waves &amp; Wakes) · 4 MADOS-only", "Similar"], ["Scenes", "63 scenes (date × tile), 17 MGRS tiles, 2015-11-29 to 2021-01-23 <span class=\"tag\">derived<\/span>", "174 scenes, 47 MGRS tiles, 2015–2022 (scene dates anonymised)", "Different"], ["Patches", "1,381", "2,803", "Different"], ["Patch size", "256 × 256 px (quoted in walkthrough, not measured)", "240 × 240 px (matches 161,452,800 px read)", "Different"], ["Train / val / test patches", "694 / 328 / 359", "1,433 / 642 / 728", "Different"], ["Labelled pixels (class ≠ 0)", "837,377", "1,550,910", "Different"], ["Share of all pixels labelled", "≈0.93% (assumes 256² patches) <span class=\"tag\">derived<\/span>", "0.96% of 161,452,800 px", "Similar"], ["Avg labelled pixels per patch", "≈606 <span class=\"tag\">derived<\/span>", "≈553 <span class=\"tag\">derived<\/span>", "Similar"], ["Annotation style", "Sparse pixel labels; 0 = no-data", "Sparse pixel labels; 0 = unlabelled (never counted as background)", "Same"], ["Annotator confidence (share of labelled px)", "High 99.57% · Moderate 0.24% · Low 0.18%", "High 97.53% · Moderate 2.37% · Low 0.10%", "Similar"], ["Auxiliary layers", "Confidence mask", "Confidence mask · report-proximity mask · RGB quicklook · turbidity products", "Different"], ["Spectral bands", "11: B1–B8, B8A, B11, B12", "11: B1–B8, B8A, B11, B12", "Same"], ["Spatial resolution", "All bands resampled to 10 m in one stacked GeoTIFF", "Native, separate files: 10 m (B2, B3, B4, B8) · 20 m (B5, B6, B7, B8A, B11, B12) · 60 m (B1)", "Different"]], "labelledGap": {"classSum": 1550910, "headline": 1544187, "diff": 6723}};
+
+//#core-start
+function consolidate(classes, mapping, finals) {
+  const totals = {}, members = {};
+  finals.forEach(f => { totals[f] = 0; members[f] = []; });
+  let labelled = 0;
+  classes.forEach(c => {
+    const f = mapping[c.id];
+    totals[f] += c.pixels; members[f].push(c); labelled += c.pixels;
+  });
+  return { totals, members, labelled };
+}
+function pct(n, d) { return d ? 100 * n / d : 0; }
+function fmt(n) { return n.toLocaleString('en-US'); }
+function fmtPct(p, nd) { return p.toFixed(nd) + '%'; }
+//#core-end
+
+const DS = ['MARIDA', 'MADOS'];
+const $ = id => document.getElementById(id);
+const dsClasses = ds => DATA.datasets[ds].classes;
+const colorOf = f => 'var(--c-' + DATA.finalKeys[f] + ')';
+const dot = f => '<i class="dot" style="background:' + colorOf(f) + '"></i>';
+const state = { MARIDA: {}, MADOS: {} };
+function resetState() { DS.forEach(ds => dsClasses(ds).forEach(c => { state[ds][c.id] = c.proposed; })); }
+resetState();
+
+// ---- 1 overview
+$('t-overview').tBodies[0].innerHTML = DATA.overview.map(r =>
+  '<tr class="v-' + r[3].toLowerCase() + '"><th scope="row" style="text-transform:none;letter-spacing:0;font-size:14px;background:inherit;color:var(--ink);white-space:normal">' + r[0] + '</th><td>' + r[1] + '</td><td>' + r[2] + '</td><td><span class="verdict v-' + r[3].toLowerCase() + '">' + r[3] + '</span></td></tr>').join('');
+
+// ---- 2 original classes
+(function () {
+  const lab = { common: 'Common', partial: 'Partial', marida: 'MARIDA only', mados: 'MADOS only' };
+  const byId = (ds, id) => dsClasses(ds).find(c => c.id === id);
+  let h = '';
+  DATA.alignment.forEach(a => {
+    const m = a.marida ? byId('MARIDA', a.marida) : null;
+    const d = a.mados ? byId('MADOS', a.mados) : null;
+    h += '<tr class="s-' + a.status + '"><td><span class="chip">' + lab[a.status] + '</span></td><td>' + a.label + '</td>';
+    h += m ? '<td class="id sep">' + m.id + '</td><td class="num">' + fmt(m.pixels) + '</td><td class="num">' + fmtPct(pct(m.pixels, DATA.datasets.MARIDA.labelled), 3) + '</td>'
+           : '<td class="id sep">–</td><td class="num none">–</td><td class="num none">–</td>';
+    if (a.madosSkip) { /* covered by rowspan above */ }
+    else if (d) {
+      const rs = a.madosSpan ? ' rowspan="' + a.madosSpan + '"' : '';
+      h += '<td class="id sep"' + rs + '>' + d.id + '</td><td class="num"' + rs + '>' + fmt(d.pixels) + '</td><td class="num"' + rs + '>' + fmtPct(pct(d.pixels, DATA.datasets.MADOS.labelled), 3) + '</td>';
+    } else h += '<td class="id sep">–</td><td class="num none">–</td><td class="num none">–</td>';
+    h += '</tr>';
+  });
+  h += '<tr class="tot"><td colspan="2">Total labelled pixels</td><td class="sep"></td><td class="num">' + fmt(DATA.datasets.MARIDA.labelled) + '</td><td class="num">100%</td><td class="sep"></td><td class="num">' + fmt(DATA.datasets.MADOS.labelled) + '</td><td class="num">100%</td></tr>';
+  $('t-classes').tBodies[0].innerHTML = h;
+})();
+
+// ---- 3 editor (built once so focus survives updates)
+DS.forEach(ds => {
+  const finals = DATA.finals[ds];
+  $('t-edit-' + ds).tBodies[0].innerHTML = dsClasses(ds).map(c =>
+    '<tr id="row-' + ds + '-' + c.id + '"><td class="id">' + c.id + '</td><td>' + c.name + '</td><td>' + c.type + '</td>' +
+    '<td><div class="sel"><span id="dot-' + ds + '-' + c.id + '"></span><select id="sel-' + ds + '-' + c.id + '" data-ds="' + ds + '" data-id="' + c.id + '" aria-label="Final class for ' + ds + ' ' + c.name + '">' +
+    finals.map(f => '<option value="' + f + '">' + f + '</option>').join('') + '</select></div></td></tr>').join('');
+});
+document.querySelectorAll('select[data-ds]').forEach(s => s.addEventListener('change', () => {
+  state[s.dataset.ds][s.dataset.id] = s.value; update();
+}));
+$('btn-reset').addEventListener('click', () => { resetState(); update(); });
+$('btn-copy').addEventListener('click', () => {
+  const ta = $('json-out'), st = $('copy-status');
+  const done = ok => { st.textContent = ok ? 'Copied' : 'Select the text and copy it manually'; };
+  try { navigator.clipboard.writeText(ta.value).then(() => done(true), () => { ta.select(); done(false); }); }
+  catch (e) { ta.select(); done(false); }
+});
+
+function update() {
+  let changes = 0;
+  const res = {};
+  DS.forEach(ds => {
+    dsClasses(ds).forEach(c => {
+      const sel = $('sel-' + ds + '-' + c.id), cur = state[ds][c.id];
+      sel.value = cur;
+      $('dot-' + ds + '-' + c.id).innerHTML = dot(cur);
+      const ch = cur !== c.proposed;
+      if (ch) changes++;
+      $('row-' + ds + '-' + c.id).className = ch ? 'changed' : '';
+    });
+    res[ds] = consolidate(dsClasses(ds), state[ds], DATA.finals[ds]);
+  });
+  $('mod-status').textContent = changes ? changes + ' assignment' + (changes > 1 ? 's' : '') + ' changed from the proposal' : 'Showing the proposed grouping';
+
+  // members table
+  const allFinals = ['Water', 'Marine Debris', 'Algae', 'Oil Spill', 'Non-Pollutants'];
+  const chips = (ds, f) => {
+    if (!DATA.finals[ds].includes(f)) return '<span class="none">Not a MARIDA class: no oil spill annotation exists</span>';
+    const mem = res[ds].members[f];
+    return mem.length ? '<div class="members">' + mem.map(c => '<span class="chip"><b>' + c.id + '</b>' + c.name + '</span>').join('') + '</div>' : '<span class="none">No original class assigned</span>';
+  };
+  $('t-members').tBodies[0].innerHTML = allFinals.map(f =>
+    '<tr><td style="white-space:nowrap">' + dot(f) + f + '</td><td class="sep">' + chips('MARIDA', f) + '</td><td class="sep">' + chips('MADOS', f) + '</td></tr>').join('');
+
+  // distribution table
+  const cell = (ds, f) => {
+    if (!DATA.finals[ds].includes(f)) return '<td class="num sep none">–</td><td class="num none">–</td>';
+    const px = res[ds].totals[f], p = pct(px, res[ds].labelled);
+    return '<td class="num sep">' + fmt(px) + '</td><td class="num">' + fmtPct(p, 2) + '<span class="bar" aria-hidden="true"><i style="width:' + p.toFixed(2) + '%;background:' + colorOf(f) + '"></i></span></td>';
+  };
+  let dh = allFinals.map(f => '<tr><td style="white-space:nowrap">' + dot(f) + f + '</td>' + cell('MARIDA', f) + cell('MADOS', f) + '</tr>').join('');
+  dh += '<tr class="tot"><td>Total labelled</td><td class="num sep">' + fmt(res.MARIDA.labelled) + '</td><td class="num">100%</td><td class="num sep">' + fmt(res.MADOS.labelled) + '</td><td class="num">100%</td></tr>';
+  $('t-dist').tBodies[0].innerHTML = dh;
+  $('legend').innerHTML = allFinals.map(f => '<span>' + dot(f) + f + '</span>').join('');
+
+  const okM = DS.every(ds => Object.values(res[ds].totals).reduce((a, b) => a + b, 0) === DATA.datasets[ds].labelled);
+  $('check-line').textContent = okM ? 'Check passed: final-class pixels add up to each dataset’s own labelled total.' : 'Check failed: final-class pixels do not add up.';
+  const M = DATA.datasets.MADOS;
+  $('unlab-line').textContent = 'MADOS: ' + fmt(M.unlabelled) + ' of ' + fmt(M.totalPixels) + ' pixels (' + fmtPct(pct(M.unlabelled, M.totalPixels), 2) + ') are unlabelled and are excluded from every percentage above, not counted as Water or background. MARIDA masks use 0 the same way.';
+
+  // composition
+  const comp = (ds, f) => {
+    if (!DATA.finals[ds].includes(f)) return '<span class="none">–</span>';
+    const mem = res[ds].members[f], tot = res[ds].totals[f];
+    if (!mem.length) return '<span class="none">empty</span>';
+    return '<ul class="compo">' + mem.slice().sort((a, b) => b.pixels - a.pixels).map(c =>
+      '<li><span>' + c.name + '</span><span>' + fmtPct(pct(c.pixels, tot), 1) + '</span></li>').join('') + '</ul>';
+  };
+  $('t-compo').tBodies[0].innerHTML = allFinals.map(f =>
+    '<tr><td style="white-space:nowrap">' + dot(f) + f + '</td><td class="sep">' + comp('MARIDA', f) + '</td><td class="sep">' + comp('MADOS', f) + '</td></tr>').join('');
+
+  // json
+  const out = {};
+  DS.forEach(ds => { out[ds] = {}; dsClasses(ds).forEach(c => { out[ds][c.id] = state[ds][c.id]; }); });
+  $('json-out').value = JSON.stringify(out, null, 2);
+}
+update();
+
+// ---- notes
+(function () {
+  const g = DATA.labelledGap;
+  $('notes-list').innerHTML = [
+    '<strong>MADOS labelled-pixel total.</strong> The walkthrough headline is ' + fmt(g.headline) + ' (the confidence-layer count), but the 15 per-class counts sum to ' + fmt(g.classSum) + ', a difference of ' + fmt(g.diff) + ' px (0.43%). This page uses the class-mask sum so shares add to 100%. The walkthrough percentages use the smaller total and add to about 100.4%. Re-running mados_full_eda.py and comparing its printed labelled total would settle which is right.',
+    '<strong>MARIDA figures.</strong> The comparison table in walkthrough_mados.md lists MARIDA as about 1,800 patches, 1.3M annotated pixels, dense annotation and 4 confidence levels. The MARIDA EDA gives 1,381 patches, 837,377 pixels and 3 confidence levels, which are the values used here.',
+    '<strong>Identical numbers.</strong> Foam has exactly 1,225 pixels in both datasets and low-confidence pixels number 1,547 in both. Both come straight from the walkthroughs; worth a quick look against the script output.',
+    '<strong>Patch size.</strong> MADOS 240 × 240 is consistent with the pixel total. MARIDA 256 × 256 is only quoted in walkthrough_mados.md and was not measured, so the MARIDA share of labelled pixels is marked derived.',
+    '<strong>Scenes.</strong> MARIDA scene, tile and date figures are recomputed from the patch file names in labels_mapping.txt; the walkthrough only says 20+ scenes.'
+  ].map(t => '<li>' + t + '</li>').join('');
+})();
+</script>
